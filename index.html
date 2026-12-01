@@ -6,17 +6,19 @@
 <title>Auto-Grader ASAS Pancasila Kelas VII</title>
 <link rel="stylesheet" href="css/app.css">
 <script async src="https://docs.opencv.org/4.9.0/opencv.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 <header class="topbar">
   <h1>🎓 Auto-Grader ASAS Pancasila</h1>
-  <p>Kelas VII SMP/MTs · OMR + Kamera · Skor Maks 100</p>
+  <p>Kelas VII SMP/MTs · OMR + OCR + Kamera · Skor Maks 100</p>
 </header>
 
 <nav class="tabs">
-  <button data-tab="info" class="active">Info & Petunjuk</button>
+  <button data-tab="info" class="active">Info</button>
   <button data-tab="sheet">Cetak Lembar</button>
-  <button data-tab="scan">Scan & Nilai</button>
+  <button data-tab="scan">Scan OMR</button>
+  <button data-tab="sheet-scan">Periksa Lembar Soal</button>
   <button data-tab="result">Hasil</button>
 </nav>
 
@@ -46,29 +48,38 @@
     <div id="key-short" class="key-grid"></div>
   </div>
 
-  <h2>Cara Pakai</h2>
-  <ol class="steps">
-    <li>Buka tab <b>Cetak Lembar</b> → cetak lembar jawaban (A4, portrait, 100% skala).</li>
-    <li>Siswa menghitamkan bulatan jawaban menggunakan pensil 2B.</li>
-    <li>Foto lembar jawaban dengan kamera (pencahayaan cukup, 4 marker hitam di pojok harus terlihat).</li>
-    <li>Buka tab <b>Scan & Nilai</b> → upload foto / ambil dengan kamera → klik <b>Proses OMR</b>.</li>
-    <li>Periksa hasil OMR, isi jawaban singkat (31–35), lalu klik <b>Hitung Nilai</b>.</li>
-  </ol>
+  <h2>Dua Mode Pemeriksaan</h2>
+  <div class="card">
+    <h3>🅰️ Mode Scan OMR (Lembar Jawaban)</h3>
+    <ol class="steps">
+      <li>Buka tab <b>Cetak Lembar</b> → cetak lembar jawaban (A4, 100%).</li>
+      <li>Siswa menghitamkan bulatan dengan pensil 2B.</li>
+      <li>Tab <b>Scan OMR</b> → foto → <b>Proses OMR</b>. Akurasi tinggi (~95%+).</li>
+    </ol>
+    <h3>🅱️ Mode Periksa Lembar Soal (Jawaban Ditulis di Lembar Soal)</h3>
+    <ol class="steps">
+      <li>Untuk siswa yang menulis jawaban langsung di lembar soal.</li>
+      <li>Tab <b>Periksa Lembar Soal</b> → foto/upload halaman soal.</li>
+      <li>Klik <b>Deteksi OCR</b> → periksa hasil → koreksi manual bila perlu.</li>
+      <li>Isi manual isian singkat 31–35 → <b>Hitung Nilai</b>.</li>
+    </ol>
+    <p class="hint">💡 Akurasi OCR bergantung pada kejelasan tulisan. Hasil adalah saran — selalu verifikasi.</p>
+  </div>
 </section>
 
 <!-- TAB 2: SHEET -->
 <section id="tab-sheet" class="tab">
-  <h2>Lembar Jawaban</h2>
+  <h2>Lembar Jawaban (OMR)</h2>
   <div class="toolbar">
     <button id="btn-render-sheet" class="btn-primary">🖨️ Tampilkan & Cetak Lembar</button>
-    <button id="btn-demo" class="btn-secondary">🧪 Mode Demo (uji otomatis)</button>
+    <button id="btn-demo" class="btn-secondary">🧪 Mode Demo OMR</button>
   </div>
   <div id="sheet-preview" class="preview-wrap"></div>
 </section>
 
-<!-- TAB 3: SCAN -->
+<!-- TAB 3: SCAN OMR -->
 <section id="tab-scan" class="tab">
-  <h2>Scan & Nilai</h2>
+  <h2>Scan Lembar Jawaban (OMR)</h2>
   <div class="toolbar">
     <button id="btn-camera" class="btn-primary">📷 Buka Kamera</button>
     <label class="btn-secondary" for="file-upload">📁 Upload Foto</label>
@@ -91,11 +102,9 @@
 
   <div id="omr-status" class="status">Belum ada gambar.</div>
 
-  <!-- Review answers -->
   <div id="review-panel" class="card hidden">
     <h3>Review Jawaban</h3>
     <p class="hint">Koreksi hasil OMR jika ada kesalahan baca sebelum menghitung nilai.</p>
-
     <div class="review-grid">
       <div>
         <h4>Bagian I — Pilihan Ganda (1–20)</h4>
@@ -108,21 +117,75 @@
         <div id="review-match"></div>
       </div>
     </div>
-
     <h4>Bagian IV — Isian Singkat (31–35)</h4>
     <div id="review-short" class="short-grid"></div>
-
     <div class="toolbar">
       <button id="btn-grade" class="btn-success">✅ Hitung Nilai</button>
     </div>
   </div>
 </section>
 
-<!-- TAB 4: RESULT -->
+<!-- TAB 4: SHEET OCR (NEW) -->
+<section id="tab-sheet-scan" class="tab">
+  <h2>Periksa Lembar Soal (Jawaban di Lembar Soal)</h2>
+  <p class="hint">Untuk siswa yang menulis jawaban langsung di lembar soal. Deteksi OCR bersifat <b>saran</b> — selalu periksa & koreksi manual sebelum menghitung nilai.</p>
+
+  <div class="toolbar">
+    <button id="btn-sheet-camera" class="btn-primary">📷 Kamera</button>
+    <label class="btn-secondary" for="sheet-upload">📁 Upload Foto</label>
+    <input id="sheet-upload" type="file" accept="image/*" hidden>
+    <button id="btn-sheet-demo" class="btn-secondary">🧪 Mode Demo OCR</button>
+    <button id="btn-sheet-ocr" class="btn-primary" disabled>🤖 Deteksi OCR</button>
+  </div>
+
+  <div id="sheet-camera-wrap" class="camera-wrap hidden">
+    <video id="sheet-video" autoplay playsinline></video>
+    <div class="camera-actions">
+      <button id="btn-sheet-capture" class="btn-primary">📸 Ambil Foto</button>
+      <button id="btn-sheet-stop-camera" class="btn-secondary">✖ Tutup</button>
+    </div>
+  </div>
+
+  <div id="sheet-preview" class="preview-image hidden">
+    <img id="sheet-img" alt="Lembar soal">
+  </div>
+
+  <div id="sheet-ocr-status" class="status">Belum ada gambar.</div>
+
+  <div id="sheet-review-panel" class="card hidden">
+    <h3>Review Hasil Deteksi OCR</h3>
+    <p class="hint">
+      Warna indikator:
+      <span class="tag tag-high">🟢 tinggi</span>
+      <span class="tag tag-mid">🟡 sedang</span>
+      <span class="tag tag-low">🔴 rendah</span>
+      — koreksi jawaban yang salah sebelum menghitung nilai.
+    </p>
+    <div class="review-grid">
+      <div>
+        <h4>Bagian I — Pilihan Ganda (1–20)</h4>
+        <div id="sheet-review-mc"></div>
+      </div>
+      <div>
+        <h4>Bagian II — PG Kompleks (21–25)</h4>
+        <div id="sheet-review-mcc"></div>
+        <h4>Bagian III — Menjodohkan (26–30)</h4>
+        <div id="sheet-review-match"></div>
+      </div>
+    </div>
+    <h4>Bagian IV — Isian Singkat (31–35) — input manual</h4>
+    <div id="sheet-review-short" class="short-grid"></div>
+    <div class="toolbar">
+      <button id="btn-sheet-grade" class="btn-success">✅ Hitung Nilai</button>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 5: RESULT -->
 <section id="tab-result" class="tab">
   <h2>Hasil Penilaian</h2>
   <div id="result-panel" class="card">
-    <p class="hint">Belum ada hasil. Selesaikan proses di tab "Scan & Nilai".</p>
+    <p class="hint">Belum ada hasil. Selesaikan proses di tab "Scan OMR" atau "Periksa Lembar Soal".</p>
   </div>
   <div class="toolbar">
     <button id="btn-download" class="btn-secondary" disabled>💾 Unduh Hasil (CSV)</button>
@@ -131,11 +194,12 @@
 </section>
 </main>
 
-<footer class="footer">ASAS Pancasila VII · Auto-Grader OMR</footer>
+<footer class="footer">ASAS Pancasila VII · Auto-Grader OMR + OCR</footer>
 
 <script src="js/data.js"></script>
 <script src="js/sheet.js"></script>
 <script src="js/omr.js"></script>
+<script src="js/ocr-sheet.js"></script>
 <script src="js/grading.js"></script>
 <script src="js/app.js"></script>
 </body>
