@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-Grader ASAS Pancasila Kelas VII</title>
+<link rel="stylesheet" href="css/app.css">
+<script async src="https://docs.opencv.org/4.9.0/opencv.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <h1>🎓 Auto-Grader ASAS Pancasila</h1>
+  <p>Kelas VII SMP/MTs · OMR + Kamera · Skor Maks 100</p>
+</header>
+
+<nav class="tabs">
+  <button data-tab="info" class="active">Info & Petunjuk</button>
+  <button data-tab="sheet">Cetak Lembar</button>
+  <button data-tab="scan">Scan & Nilai</button>
+  <button data-tab="result">Hasil</button>
+</nav>
+
+<main>
+<!-- TAB 1: INFO -->
+<section id="tab-info" class="tab active">
+  <h2>Informasi Ujian</h2>
+  <div class="card">
+    <table class="info-table">
+      <tr><th>Mata Pelajaran</th><td>Pendidikan Pancasila</td></tr>
+      <tr><th>Kelas</th><td>VII (Tujuh) SMP/MTs</td></tr>
+      <tr><th>Alokasi Waktu</th><td>90 Menit</td></tr>
+      <tr><th>Jumlah Soal</th><td>35 (4 jenis)</td></tr>
+      <tr><th>Skor Maks</th><td>100</td></tr>
+    </table>
+  </div>
+
+  <h2>Kunci Jawaban</h2>
+  <div class="card">
+    <h3>A. Pilihan Ganda (1–20) — 2 poin/soal</h3>
+    <div id="key-mc" class="key-grid"></div>
+    <h3>B. PG Kompleks (21–25) — 4 poin/soal</h3>
+    <div id="key-mcc" class="key-grid"></div>
+    <h3>C. Menjodohkan (26–30) — 3 poin/soal</h3>
+    <div id="key-match" class="key-grid"></div>
+    <h3>D. Isian Singkat (31–35) — 5 poin/soal</h3>
+    <div id="key-short" class="key-grid"></div>
+  </div>
+
+  <h2>Cara Pakai</h2>
+  <ol class="steps">
+    <li>Buka tab <b>Cetak Lembar</b> → cetak lembar jawaban (A4, portrait, 100% skala).</li>
+    <li>Siswa menghitamkan bulatan jawaban menggunakan pensil 2B.</li>
+    <li>Foto lembar jawaban dengan kamera (pencahayaan cukup, 4 marker hitam di pojok harus terlihat).</li>
+    <li>Buka tab <b>Scan & Nilai</b> → upload foto / ambil dengan kamera → klik <b>Proses OMR</b>.</li>
+    <li>Periksa hasil OMR, isi jawaban singkat (31–35), lalu klik <b>Hitung Nilai</b>.</li>
+  </ol>
+</section>
+
+<!-- TAB 2: SHEET -->
+<section id="tab-sheet" class="tab">
+  <h2>Lembar Jawaban</h2>
+  <div class="toolbar">
+    <button id="btn-render-sheet" class="btn-primary">🖨️ Tampilkan & Cetak Lembar</button>
+    <button id="btn-demo" class="btn-secondary">🧪 Mode Demo (uji otomatis)</button>
+  </div>
+  <div id="sheet-preview" class="preview-wrap"></div>
+</section>
+
+<!-- TAB 3: SCAN -->
+<section id="tab-scan" class="tab">
+  <h2>Scan & Nilai</h2>
+  <div class="toolbar">
+    <button id="btn-camera" class="btn-primary">📷 Buka Kamera</button>
+    <label class="btn-secondary" for="file-upload">📁 Upload Foto</label>
+    <input id="file-upload" type="file" accept="image/*" hidden>
+    <button id="btn-process" class="btn-primary" disabled>⚙️ Proses OMR</button>
+  </div>
+
+  <div id="camera-wrap" class="camera-wrap hidden">
+    <video id="video" autoplay playsinline></video>
+    <div class="camera-actions">
+      <button id="btn-capture" class="btn-primary">📸 Ambil Foto</button>
+      <button id="btn-stop-camera" class="btn-secondary">✖ Tutup Kamera</button>
+    </div>
+  </div>
+
+  <div id="preview-image" class="preview-image hidden">
+    <img id="captured-img" alt="Lembar jawaban">
+    <canvas id="omr-canvas" class="hidden"></canvas>
+  </div>
+
+  <div id="omr-status" class="status">Belum ada gambar.</div>
+
+  <!-- Review answers -->
+  <div id="review-panel" class="card hidden">
+    <h3>Review Jawaban</h3>
+    <p class="hint">Koreksi hasil OMR jika ada kesalahan baca sebelum menghitung nilai.</p>
+
+    <div class="review-grid">
+      <div>
+        <h4>Bagian I — Pilihan Ganda (1–20)</h4>
+        <div id="review-mc"></div>
+      </div>
+      <div>
+        <h4>Bagian II — PG Kompleks (21–25)</h4>
+        <div id="review-mcc"></div>
+        <h4>Bagian III — Menjodohkan (26–30)</h4>
+        <div id="review-match"></div>
+      </div>
+    </div>
+
+    <h4>Bagian IV — Isian Singkat (31–35)</h4>
+    <div id="review-short" class="short-grid"></div>
+
+    <div class="toolbar">
+      <button id="btn-grade" class="btn-success">✅ Hitung Nilai</button>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 4: RESULT -->
+<section id="tab-result" class="tab">
+  <h2>Hasil Penilaian</h2>
+  <div id="result-panel" class="card">
+    <p class="hint">Belum ada hasil. Selesaikan proses di tab "Scan & Nilai".</p>
+  </div>
+  <div class="toolbar">
+    <button id="btn-download" class="btn-secondary" disabled>💾 Unduh Hasil (CSV)</button>
+    <button id="btn-reset" class="btn-secondary">🔄 Reset</button>
+  </div>
+</section>
+</main>
+
+<footer class="footer">ASAS Pancasila VII · Auto-Grader OMR</footer>
+
+<script src="js/data.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/omr.js"></script>
+<script src="js/grading.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
