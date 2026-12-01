@@ -45,3 +45,28 @@ Aplikasi web untuk memeriksa ujian tulis ASAS Pendidikan Pancasila Kelas VII SMP
 - Untuk hasil OMR optimal: cahaya cukup, tidak ada bayangan, seluruh lembar masuk frame.
 - Bagian IV (isian singkat) diisi manual karena tulisan tangan sulit di-OCR dengan akurat.
 - Mode demo mengisi bulatan dengan kunci jawaban untuk validasi pipeline OMR.
+
+## 🆕 Mode "Periksa Lembar Soal" (Jawaban di Lembar Soal)
+
+Fitur ini memeriksa jawaban siswa yang **ditulis langsung di lembar soal** (bukan di lembar jawaban terpisah).
+
+### Alur
+1. Tab **Periksa Lembar Soal** → foto/upload halaman soal.
+2. Klik **Deteksi OCR** → tunggu proses (30–60 detik pertama kali; model Tesseract ~15 MB diunduh).
+3. Sistem mendeteksi jawaban dengan mencari huruf/angka di sekitar nomor soal.
+4. Setiap jawaban ditandai warna: 🟢 tinggi / 🟡 sedang / 🔴 rendah.
+5. Guru **memverifikasi & mengoreksi** pada form review.
+6. Isi manual Bagian IV (31–35).
+7. Klik **Hitung Nilai** → hasil ditampilkan seperti mode OMR.
+
+### Batasan
+- **Tulisan tangan** tidak 100% akurat di-OCR. Selalu verifikasi manual.
+- Isian singkat (31–35) **wajib manual** (kata sulit di-OCR dengan akurat).
+- Akurasi terbaik bila: tulisan jelas, kontras tinggi, 1 halaman per foto.
+- Untuk hasil paling akurat, gunakan **Mode OMR** dengan lembar jawaban terpisah.
+
+### Kapan pakai mode mana?
+| Kondisi | Gunakan |
+|---|---|
+| Ada waktu cetak & siswa bisa pakai lembar jawaban khusus | **Mode OMR** (akurasi ~95%+) |
+| Jawaban siswa sudah terlanjur ditulis di lembar soal | **Mode Periksa Lembar Soal** (akurasi ~50–70%, wajib koreksi) |
