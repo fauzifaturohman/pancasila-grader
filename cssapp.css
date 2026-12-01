@@ -1,0 +1,175 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f0f4f8;
+  color: #1a202c;
+}
+.topbar {
+  background: linear-gradient(135deg, #1e3a8a, #2563eb);
+  color: #fff;
+  padding: 20px 16px;
+  text-align: center;
+}
+.topbar h1 { margin: 0; font-size: 1.4rem; }
+.topbar p { margin: 4px 0 0; opacity: .85; font-size: .85rem; }
+
+.tabs {
+  display: flex;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-x: auto;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.tabs button {
+  flex: 1;
+  min-width: 110px;
+  padding: 12px 8px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: .85rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabs button.active { color: #1d4ed8; border-bottom-color: #1d4ed8; }
+
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+.tab { display: none; }
+.tab.active { display: block; }
+
+h2 { font-size: 1.15rem; color: #1e293b; margin-top: 24px; }
+h3 { font-size: 1rem; color: #334155; margin: 16px 0 8px; }
+h4 { font-size: .9rem; color: #475569; margin: 12px 0 6px; }
+
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.info-table { width: 100%; border-collapse: collapse; }
+.info-table th, .info-table td { padding: 8px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: .9rem; }
+.info-table th { color: #64748b; font-weight: 600; width: 40%; }
+
+.key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+.key-item { background: #eff6ff; border-radius: 6px; padding: 6px; font-size: .8rem; text-align: center; }
+.key-item b { color: #1d4ed8; }
+.key-item.short { grid-column: span 2; }
+
+.steps { font-size: .9rem; line-height: 1.7; padding-left: 20px; }
+
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.btn-primary, .btn-secondary, .btn-success {
+  padding: 10px 16px; border: none; border-radius: 8px; font-size: .9rem; font-weight: 600; cursor: pointer;
+}
+.btn-primary { background: #2563eb; color: #fff; }
+.btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+.btn-secondary { background: #e2e8f0; color: #1e293b; }
+.btn-success { background: #16a34a; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+.btn-secondary:hover { background: #cbd5e1; }
+.btn-success:hover { background: #15803d; }
+
+.preview-wrap { background: #fff; padding: 8px; border-radius: 8px; overflow: auto; }
+.preview-wrap .answer-sheet { margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+
+.camera-wrap { display: flex; flex-direction: column; gap: 8px; }
+.camera-wrap video { width: 100%; max-width: 640px; border-radius: 10px; background: #000; align-self: center; }
+.camera-actions { display: flex; gap: 8px; justify-content: center; }
+
+.preview-image { text-align: center; }
+.preview-image img { max-width: 100%; max-height: 480px; border-radius: 8px; }
+
+.status { padding: 10px; background: #f1f5f9; border-radius: 8px; font-size: .85rem; margin: 8px 0; }
+
+.hidden { display: none !important; }
+.hint { color: #64748b; font-size: .85rem; }
+
+.review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .review-grid { grid-template-columns: 1fr; } }
+
+.review-row { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: .85rem; }
+.review-row label { min-width: 28px; font-weight: 600; }
+.review-row select, .review-row input[type="text"] {
+  padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: .85rem;
+}
+.review-row input[type="text"] { flex: 1; }
+
+.short-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.short-grid .review-row input { width: 100%; }
+
+.result-header { text-align: center; padding: 16px; background: linear-gradient(135deg,#eff6ff,#dbeafe); border-radius: 10px; }
+.result-score { font-size: 2.6rem; font-weight: 800; color: #1d4ed8; }
+.result-score small { font-size: 1rem; color: #64748b; font-weight: 500; }
+.result-grade { font-size: 1rem; color: #16a34a; font-weight: 700; margin-top: 4px; }
+
+.section-score { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: .9rem; }
+.section-score:last-child { border-bottom: none; }
+
+.detail-table { width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: 8px; }
+.detail-table th, .detail-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.detail-table .ok { color: #16a34a; font-weight: 700; }
+.detail-table .no { color: #dc2626; font-weight: 700; }
+
+.footer { text-align: center; padding: 24px; color: #94a3b8; font-size: .8rem; }
+
+/* ===== ANSWER SHEET (printed) ===== */
+.answer-sheet {
+  width: 210mm;
+  height: 297mm;
+  background: #fff;
+  position: relative;
+  font-family: Arial, sans-serif;
+  color: #000;
+}
+.answer-sheet .marker {
+  position: absolute;
+  background: #000;
+  transform: translate(-50%, -50%);
+}
+.answer-sheet .sheet-title {
+  position: absolute; left: 0; right: 0; top: 28mm; text-align: center;
+  font-size: 14pt; font-weight: bold;
+}
+.answer-sheet .sheet-subtitle {
+  position: absolute; left: 0; right: 0; top: 35mm; text-align: center; font-size: 10pt;
+}
+.answer-sheet .sheet-info {
+  position: absolute; left: 22mm; top: 42mm; font-size: 9pt; line-height: 7mm;
+}
+.answer-sheet .section-title {
+  position: absolute; font-size: 10pt; font-weight: bold;
+  background: #e2e8f0; padding: 1mm 3mm; border-left: 3px solid #000;
+}
+.answer-sheet .qnum {
+  position: absolute; font-size: 9pt; font-weight: bold;
+  transform: translateY(-50%);
+}
+.answer-sheet .bubble {
+  position: absolute; width: 5.5mm; height: 5.5mm;
+  border: 0.5mm solid #333; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 7pt; text-align: center; line-height: 5.5mm;
+  color: #555;
+}
+.answer-sheet .shortline {
+  position: absolute; height: 0.3mm; background: #333;
+}
+.answer-sheet .shortlabel {
+  position: absolute; font-size: 9pt; font-weight: bold;
+  transform: translateY(-50%);
+}
+
+/* Print */
+@media print {
+  body * { visibility: hidden; }
+  .answer-sheet, .answer-sheet * { visibility: visible; }
+  .answer-sheet { position: absolute; left: 0; top: 0; box-shadow: none; }
+  @page { size: A4 portrait; margin: 0; }
+}
