@@ -1,18 +1,24 @@
-/* UI Controller */
+/* UI Controller — 2 mode: OMR & Sheet-OCR */
 
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  let state = {
+  const state = {
+    // OMR mode
     imageDataUrl: null,
-    ocrResult: null,
     reviewAnswers: null,
-    finalResult: null,
-    cameraStream: null
+    cameraStream: null,
+    // Sheet OCR mode
+    sheetImageDataUrl: null,
+    sheetCameraStream: null,
+    sheetParsed: null,
+    sheetReviewAnswers: null,
+    // Shared
+    finalResult: null
   };
 
-  /* ===== Tabs ===== */
+  /* ==================== TABS ==================== */
   $$('.tabs button').forEach(btn => {
     btn.addEventListener('click', () => {
       $$('.tabs button').forEach(b => b.classList.remove('active'));
@@ -22,100 +28,183 @@
     });
   });
 
-  /* ===== Render Kunci Jawaban ===== */
+  function switchTab(name) {
+    $$('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
+  }
+
+  /* ==================== ANSWER KEY ==================== */
   function renderAnswerKey() {
     const K = ANSWER_KEY;
+    let html = '';
+    for (let q = 1; q <= 20; q++) html += `<div class="key-item">${q}. <b>${K.mc[q]}</b></div>`;
+    $('#key-mc').innerHTML = html;
+
+    html = '';
+    for (let q = 21; q <= 25; q++) html += `<div class="key-item short">${q}. <b>${K.mcComplex[q].join(', ')}</b></div>`;
+    $('#key-mcc').innerHTML = html;
+
+    html = '';
+    for (let q = 26; q <= 30; q++) html += `<div class="key-item">${q}. <b>${K.matching[q]}</b></div>`;
+    $('#key-match').innerHTML = html;
+
+    html = '';
+    for (let q = 31; q <= 35; q++) html += `<div class="key-item short">${q}. <b>${K.shortAnswer[q][0]}</b></div>`;
+    $('#key-short').innerHTML = html;
+  }
+
+  /* ==================== CAMERA HELPER ==================== */
+  async function startCamera(videoEl) {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+    });
+    videoEl.srcObject = stream;
+    return stream;
+  }
+  function stopStream(stream) {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+  }
+  function captureFrame(videoEl) {
+    const canvas = document.createElement('canvas');
+    canvas.width = videoEl.videoWidth;
+    canvas.height = videoEl.videoHeight;
+    canvas.getContext('2d').drawImage(videoEl, 0, 0);
+    return canvas.toDataURL('image/jpeg', 0.92);
+  }
+
+  /* ==================== SHARED REVIEW RENDERER ==================== */
+  function renderReviewFor(answers, prefix) {
+    // prefix: 'review' (OMR) atau 'sheet-review'
+    const conf = answers.confidences || {};
+
     // MC
     let html = '';
     for (let q = 1; q <= 20; q++) {
-      html += `<div class="key-item">${q}. <b>${K.mc[q]}</b></div>`;
+      const c = conf[`mc${q}`] || 0;
+      const cls = c > 70 ? 'conf-high' : c > 40 ? 'conf-mid' : c > 0 ? 'conf-low' : '';
+      html += `<div class="review-row ${cls}">
+        <label>${q}.</label>
+        <select data-type="mc" data-q="${q}" data-prefix="${prefix}">
+          <option value="">—</option>
+          ${['A','B','C','D'].map(o => `<option value="${o}" ${answers.mc[q] === o ? 'selected' : ''}>${o}</option>`).join('')}
+        </select>
+        ${c > 0 ? `<small class="conf-pct">${Math.round(c)}%</small>` : ''}
+      </div>`;
     }
-    $('#key-mc').innerHTML = html;
+    $(`#${prefix}-mc`).innerHTML = html;
 
     // MC Complex
     html = '';
     for (let q = 21; q <= 25; q++) {
-      html += `<div class="key-item short">${q}. <b>${K.mcComplex[q].join(', ')}</b></div>`;
+      const sel = answers.mcComplex[q] || [];
+      const c = conf[`mcc${q}`] || 0;
+      const cls = c > 70 ? 'conf-high' : c > 40 ? 'conf-mid' : c > 0 ? 'conf-low' : '';
+      html += `<div class="review-row ${cls}">
+        <label>${q}.</label>
+        ${[1,2,3,4].map(n => `<label class="cb-lbl"><input type="checkbox" data-type="mcc" data-q="${q}" data-prefix="${prefix}" value="${n}" ${sel.includes(n) ? 'checked' : ''}> ${n}</label>`).join(' ')}
+        ${c > 0 ? `<small class="conf-pct">${Math.round(c)}%</small>` : ''}
+      </div>`;
     }
-    $('#key-mcc').innerHTML = html;
+    $(`#${prefix}-mcc`).innerHTML = html;
 
     // Matching
     html = '';
     for (let q = 26; q <= 30; q++) {
-      html += `<div class="key-item">${q}. <b>${K.matching[q]}</b></div>`;
+      const c = conf[`match${q}`] || 0;
+      const cls = c > 70 ? 'conf-high' : c > 40 ? 'conf-mid' : c > 0 ? 'conf-low' : '';
+      html += `<div class="review-row ${cls}">
+        <label>${q}.</label>
+        <select data-type="match" data-q="${q}" data-prefix="${prefix}">
+          <option value="">—</option>
+          ${'ABCDEFG'.split('').map(o => `<option value="${o}" ${answers.matching[q] === o ? 'selected' : ''}>${o}</option>`).join('')}
+        </select>
+        ${c > 0 ? `<small class="conf-pct">${Math.round(c)}%</small>` : ''}
+      </div>`;
     }
-    $('#key-match').innerHTML = html;
+    $(`#${prefix}-match`).innerHTML = html;
 
     // Short
     html = '';
     for (let q = 31; q <= 35; q++) {
-      html += `<div class="key-item short">${q}. <b>${K.shortAnswer[q][0]}</b></div>`;
+      html += `<div class="review-row">
+        <label>${q}.</label>
+        <input type="text" data-type="short" data-q="${q}" data-prefix="${prefix}" placeholder="Jawaban..." value="${answers.shortAnswer[q] || ''}">
+      </div>`;
     }
-    $('#key-short').innerHTML = html;
+    $(`#${prefix}-short`).innerHTML = html;
+
+    // Bind
+    $$(`#${prefix}-mc, #${prefix}-mcc, #${prefix}-match, #${prefix}-short`).forEach(wrap => {
+      wrap.querySelectorAll('[data-type]').forEach(el => {
+        el.addEventListener('change', onReviewChange);
+        if (el.type === 'text') el.addEventListener('input', onReviewChange);
+      });
+    });
   }
 
-  /* ===== Sheet ===== */
+  function onReviewChange(e) {
+    const t = e.target.dataset.type;
+    const q = Number(e.target.dataset.q);
+    const prefix = e.target.dataset.prefix;
+    const A = prefix === 'review' ? state.reviewAnswers : state.sheetReviewAnswers;
+    if (!A) return;
+
+    if (t === 'mc') A.mc[q] = e.target.value || null;
+    else if (t === 'match') A.matching[q] = e.target.value || null;
+    else if (t === 'short') A.shortAnswer[q] = e.target.value;
+    else if (t === 'mcc') {
+      const arr = [];
+      $$(`#${prefix}-mcc input[data-q="${q}"]`).forEach(cb => {
+        if (cb.checked) arr.push(Number(cb.value));
+      });
+      A.mcComplex[q] = arr.sort((a, b) => a - b);
+    }
+  }
+
+  /* ==================== MODE A: OMR ==================== */
   $('#btn-render-sheet').addEventListener('click', () => {
     Sheet.render($('#sheet-preview'));
     $('#sheet-preview').scrollIntoView({ behavior: 'smooth' });
   });
 
-  /* ===== Demo Mode ===== */
-  $('#btn-demo').addEventListener('click', async () => {
+  $('#btn-demo').addEventListener('click', () => {
     const canvas = Sheet.generateSampleCanvas();
     state.imageDataUrl = canvas.toDataURL('image/png');
     $('#captured-img').src = state.imageDataUrl;
     $('#preview-image').classList.remove('hidden');
     $('#btn-process').disabled = false;
-    setStatus('🧪 Mode demo: lembar jawaban terisi penuh (kunci). Klik "Proses OMR".');
-    $$('.tabs button').forEach(b => b.classList.remove('active'));
-    $$('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelector('[data-tab="scan"]').classList.add('active');
-    $('#tab-scan').classList.add('active');
+    setOmrStatus('🧪 Mode demo: lembar terisi penuh (kunci). Klik "Proses OMR".');
+    switchTab('scan');
   });
 
-  /* ===== Camera ===== */
   $('#btn-camera').addEventListener('click', async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
-      });
-      state.cameraStream = stream;
-      const video = $('#video');
-      video.srcObject = stream;
+      state.cameraStream = await startCamera($('#video'));
       $('#camera-wrap').classList.remove('hidden');
-      setStatus('Kamera aktif — arahkan ke lembar jawaban, lalu klik "Ambil Foto".');
+      setOmrStatus('Kamera aktif — arahkan ke lembar jawaban OMR.');
     } catch (e) {
       alert('Tidak bisa membuka kamera: ' + e.message);
     }
   });
 
   $('#btn-capture').addEventListener('click', () => {
-    const video = $('#video');
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d').drawImage(video, 0, 0);
-    state.imageDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    state.imageDataUrl = captureFrame($('#video'));
     $('#captured-img').src = state.imageDataUrl;
     $('#preview-image').classList.remove('hidden');
     $('#btn-process').disabled = false;
-    stopCamera();
-    setStatus('Foto diambil. Klik "Proses OMR" untuk mendeteksi jawaban.');
+    stopStream(state.cameraStream);
+    state.cameraStream = null;
+    $('#camera-wrap').classList.add('hidden');
+    setOmrStatus('Foto diambil. Klik "Proses OMR".');
   });
 
-  $('#btn-stop-camera').addEventListener('click', stopCamera);
-
-  function stopCamera() {
-    if (state.cameraStream) {
-      state.cameraStream.getTracks().forEach(t => t.stop());
-      state.cameraStream = null;
-    }
+  $('#btn-stop-camera').addEventListener('click', () => {
+    stopStream(state.cameraStream);
+    state.cameraStream = null;
     $('#camera-wrap').classList.add('hidden');
-  }
+  });
 
-  /* ===== Upload ===== */
-  $('#file-upload').addEventListener('change', (e) => {
+  $('#file-upload').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -124,115 +213,142 @@
       $('#captured-img').src = state.imageDataUrl;
       $('#preview-image').classList.remove('hidden');
       $('#btn-process').disabled = false;
-      setStatus('Foto diunggah. Klik "Proses OMR".');
+      setOmrStatus('Foto diunggah. Klik "Proses OMR".');
     };
     reader.readAsDataURL(file);
   });
 
-  /* ===== Proses OMR ===== */
   $('#btn-process').addEventListener('click', async () => {
     if (!state.imageDataUrl) return;
-    setStatus('⏳ Memuat OpenCV & memproses OMR...');
+    setOmrStatus('⏳ Memuat OpenCV & memproses OMR...');
     $('#btn-process').disabled = true;
-
     try {
       await OMR.waitCv();
       const answers = await OMR.process(state.imageDataUrl);
-      state.ocrResult = answers;
       state.reviewAnswers = JSON.parse(JSON.stringify(answers));
-      renderReview();
-      setStatus('✅ OMR selesai. Periksa & koreksi jawaban di bawah.');
+      renderReviewFor(state.reviewAnswers, 'review');
+      $('#review-panel').classList.remove('hidden');
+      setOmrStatus('✅ OMR selesai. Periksa & koreksi jawaban.');
     } catch (err) {
       console.error(err);
-      setStatus('❌ Gagal: ' + err.message);
+      setOmrStatus('❌ Gagal: ' + err.message);
     } finally {
       $('#btn-process').disabled = false;
     }
   });
 
-  /* ===== Review Panel ===== */
-  function renderReview() {
-    $('#review-panel').classList.remove('hidden');
-    const A = state.reviewAnswers;
-
-    // MC
-    let html = '';
-    for (let q = 1; q <= 20; q++) {
-      html += `<div class="review-row"><label>${q}.</label>
-        <select data-type="mc" data-q="${q}">
-          <option value="">—</option>
-          ${['A','B','C','D'].map(o => `<option value="${o}" ${A.mc[q] === o ? 'selected' : ''}>${o}</option>`).join('')}
-        </select></div>`;
-    }
-    $('#review-mc').innerHTML = html;
-
-    // MC Complex
-    html = '';
-    for (let q = 21; q <= 25; q++) {
-      const sel = A.mcComplex[q] || [];
-      html += `<div class="review-row"><label>${q}.</label>
-        ${[1,2,3,4].map(n => `<label style="font-weight:400;"><input type="checkbox" data-type="mcc" data-q="${q}" value="${n}" ${sel.includes(n) ? 'checked' : ''}> ${n}</label>`).join(' ')}
-      </div>`;
-    }
-    $('#review-mcc').innerHTML = html;
-
-    // Matching
-    html = '';
-    for (let q = 26; q <= 30; q++) {
-      html += `<div class="review-row"><label>${q}.</label>
-        <select data-type="match" data-q="${q}">
-          <option value="">—</option>
-          ${'ABCDEFG'.split('').map(o => `<option value="${o}" ${A.matching[q] === o ? 'selected' : ''}>${o}</option>`).join('')}
-        </select></div>`;
-    }
-    $('#review-match').innerHTML = html;
-
-    // Short
-    html = '';
-    for (let q = 31; q <= 35; q++) {
-      html += `<div class="review-row"><label>${q}.</label>
-        <input type="text" data-type="short" data-q="${q}" placeholder="Jawaban..." value="${A.shortAnswer[q] || ''}">
-      </div>`;
-    }
-    $('#review-short').innerHTML = html;
-
-    // Bind events
-    $$('#review-panel [data-type]').forEach(el => {
-      el.addEventListener('change', onReviewChange);
-      if (el.type === 'text') el.addEventListener('input', onReviewChange);
-    });
-  }
-
-  function onReviewChange(e) {
-    const t = e.target.dataset.type;
-    const q = Number(e.target.dataset.q);
-    const A = state.reviewAnswers;
-    if (t === 'mc') A.mc[q] = e.target.value || null;
-    else if (t === 'match') A.matching[q] = e.target.value || null;
-    else if (t === 'short') A.shortAnswer[q] = e.target.value;
-    else if (t === 'mcc') {
-      const arr = [];
-      $$(`#review-mcc input[data-q="${q}"]`).forEach(cb => {
-        if (cb.checked) arr.push(Number(cb.value));
-      });
-      A.mcComplex[q] = arr.sort((a, b) => a - b);
-    }
-  }
-
-  /* ===== Hitung Nilai ===== */
   $('#btn-grade').addEventListener('click', () => {
     if (!state.reviewAnswers) return;
-    const result = Grading.grade(state.reviewAnswers);
-    state.finalResult = result;
-    renderResult(result);
-    // switch tab
-    $$('.tabs button').forEach(b => b.classList.remove('active'));
-    $$('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelector('[data-tab="result"]').classList.add('active');
-    $('#tab-result').classList.add('active');
+    finalize(state.reviewAnswers);
   });
 
-  /* ===== Render Hasil ===== */
+  /* ==================== MODE B: SHEET OCR ==================== */
+  $('#btn-sheet-camera').addEventListener('click', async () => {
+    try {
+      state.sheetCameraStream = await startCamera($('#sheet-video'));
+      $('#sheet-camera-wrap').classList.remove('hidden');
+      setSheetStatus('Kamera aktif — arahkan ke lembar soal.');
+    } catch (e) {
+      alert('Tidak bisa membuka kamera: ' + e.message);
+    }
+  });
+
+  $('#btn-sheet-capture').addEventListener('click', () => {
+    state.sheetImageDataUrl = captureFrame($('#sheet-video'));
+    $('#sheet-img').src = state.sheetImageDataUrl;
+    $('#sheet-preview').classList.remove('hidden');
+    $('#btn-sheet-ocr').disabled = false;
+    stopStream(state.sheetCameraStream);
+    state.sheetCameraStream = null;
+    $('#sheet-camera-wrap').classList.add('hidden');
+    setSheetStatus('Foto diambil. Klik "Deteksi OCR".');
+  });
+
+  $('#btn-sheet-stop-camera').addEventListener('click', () => {
+    stopStream(state.sheetCameraStream);
+    state.sheetCameraStream = null;
+    $('#sheet-camera-wrap').classList.add('hidden');
+  });
+
+  $('#sheet-upload').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      state.sheetImageDataUrl = ev.target.result;
+      $('#sheet-img').src = state.sheetImageDataUrl;
+      $('#sheet-preview').classList.remove('hidden');
+      $('#btn-sheet-ocr').disabled = false;
+      setSheetStatus('Foto diunggah. Klik "Deteksi OCR".');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('#btn-sheet-demo').addEventListener('click', () => {
+    state.sheetImageDataUrl = OcrSheet.generateSheetSample();
+    $('#sheet-img').src = state.sheetImageDataUrl;
+    $('#sheet-preview').classList.remove('hidden');
+    $('#btn-sheet-ocr').disabled = false;
+    setSheetStatus('🧪 Mode demo: lembar soal sintetis dengan jawaban kunci. Klik "Deteksi OCR".');
+    switchTab('sheet-scan');
+  });
+
+  $('#btn-sheet-ocr').addEventListener('click', async () => {
+    if (!state.sheetImageDataUrl) return;
+    $('#btn-sheet-ocr').disabled = true;
+    setSheetStatus('⏳ Memuat Tesseract & memproses OCR... (pertama kali bisa 30-60 detik)');
+
+    try {
+      const data = await OcrSheet.detect(state.sheetImageDataUrl, m => {
+        if (m.status === 'recognizing text') {
+          setSheetStatus(`⏳ OCR: ${Math.round((m.progress || 0) * 100)}%`);
+        }
+      });
+
+      const img = new Image();
+      img.src = state.sheetImageDataUrl;
+      await new Promise(r => { img.onload = r; });
+
+      const parsed = OcrSheet.parseAnswers(data, img.width, img.height);
+      state.sheetParsed = parsed;
+      state.sheetReviewAnswers = JSON.parse(JSON.stringify(parsed.answers));
+      state.sheetReviewAnswers.confidences = parsed.answers.confidences;
+
+      // Anotasi
+      const annotated = await OcrSheet.annotateImage(state.sheetImageDataUrl, parsed.annotations);
+      $('#sheet-img').src = annotated;
+
+      // Render form review
+      renderReviewFor(state.sheetReviewAnswers, 'sheet-review');
+      $('#sheet-review-panel').classList.remove('hidden');
+
+      const detected =
+        Object.keys(parsed.answers.mc).length +
+        Object.keys(parsed.answers.mcComplex).length +
+        Object.keys(parsed.answers.matching).length;
+
+      setSheetStatus(`✅ OCR selesai. Terdeteksi ${detected} jawaban (verifikasi & koreksi di bawah).`);
+    } catch (err) {
+      console.error(err);
+      setSheetStatus('❌ Gagal: ' + err.message);
+    } finally {
+      $('#btn-sheet-ocr').disabled = false;
+    }
+  });
+
+  $('#btn-sheet-grade').addEventListener('click', () => {
+    if (!state.sheetReviewAnswers) return;
+    finalize(state.sheetReviewAnswers);
+  });
+
+  /* ==================== SHARED: FINALIZE + RESULT ==================== */
+  function finalize(answers) {
+    const result = Grading.grade(answers);
+    state.finalResult = result;
+    renderResult(result);
+    switchTab('result');
+  }
+
   function renderResult(R) {
     const g = R.grade;
     let html = `
@@ -260,12 +376,11 @@
       });
       html += `</table>`;
     });
-
     $('#result-panel').innerHTML = html;
     $('#btn-download').disabled = false;
   }
 
-  /* ===== Download CSV ===== */
+  /* ==================== DOWNLOAD CSV ==================== */
   $('#btn-download').addEventListener('click', () => {
     if (!state.finalResult) return;
     const R = state.finalResult;
@@ -283,26 +398,36 @@
     a.click();
   });
 
-  /* ===== Reset ===== */
+  /* ==================== RESET ==================== */
   $('#btn-reset').addEventListener('click', () => {
     if (!confirm('Reset semua data?')) return;
-    state = { imageDataUrl: null, ocrResult: null, reviewAnswers: null, finalResult: null, cameraStream: null };
+    stopStream(state.cameraStream);
+    stopStream(state.sheetCameraStream);
+    Object.assign(state, {
+      imageDataUrl: null, reviewAnswers: null, cameraStream: null,
+      sheetImageDataUrl: null, sheetCameraStream: null,
+      sheetParsed: null, sheetReviewAnswers: null,
+      finalResult: null
+    });
     $('#preview-image').classList.add('hidden');
+    $('#sheet-preview').classList.add('hidden');
     $('#review-panel').classList.add('hidden');
+    $('#sheet-review-panel').classList.add('hidden');
     $('#btn-process').disabled = true;
+    $('#btn-sheet-ocr').disabled = true;
     $('#btn-download').disabled = true;
     $('#result-panel').innerHTML = '<p class="hint">Belum ada hasil.</p>';
-    setStatus('Belum ada gambar.');
+    setOmrStatus('Belum ada gambar.');
+    setSheetStatus('Belum ada gambar.');
   });
 
-  /* ===== Helpers ===== */
-  function setStatus(msg) { $('#omr-status').textContent = msg; }
+  /* ==================== HELPERS ==================== */
+  function setOmrStatus(msg) { $('#omr-status').textContent = msg; }
+  function setSheetStatus(msg) { $('#sheet-ocr-status').textContent = msg; }
 
-  /* ===== Init ===== */
+  /* ==================== INIT ==================== */
   renderAnswerKey();
-  OMR.waitCv().then(() => {
-    setStatus('✅ OpenCV siap. Silakan pilih metode scan.');
-  }).catch(() => {
-    setStatus('⚠️ OpenCV gagal dimuat (butuh internet). Coba refresh.');
-  });
+  OMR.waitCv()
+    .then(() => setOmrStatus('✅ OpenCV siap.'))
+    .catch(() => setOmrStatus('⚠️ OpenCV gagal dimuat (butuh internet).'));
 })();
