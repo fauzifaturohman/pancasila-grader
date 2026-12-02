@@ -107,9 +107,10 @@ const Sheet = (() => {
   /* ============================================
      HELPERS
      ============================================ */
-  function infoRow(label, y, labelWidth) {
+  function infoRow(label, labelWidth) {
     const lw = labelWidth || 30;
-    return `<div class="info-row" style="top:${y - 45}mm;">
+    // Hapus style top:${y - 45}mm, biarkan CSS yang mengatur jarak
+    return `<div class="info-row">
       <span class="info-label" style="width:${lw}mm;">${label}</span>
       <span class="info-colon">:</span>
       <span class="info-line"></span>
