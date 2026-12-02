@@ -18,7 +18,7 @@
   <button data-tab="info" class="active">Info</button>
   <button data-tab="sheet">Cetak Lembar</button>
   <button data-tab="scan">Scan OMR</button>
-  <button data-tab="sheet-scan">Periksa Lembar Soal</button>
+  <button data-tab="-scan">Periksa Lembar Soal</button>
   <button data-tab="result">Hasil</button>
 </nav>
 
@@ -146,9 +146,12 @@
     </div>
   </div>
 
-  <div id="sheet-preview" class="preview-image hidden">
+  <div id="sheet-preview" class="side-by-side hidden">
+  <div class="image-panel">
     <img id="sheet-img" alt="Lembar soal">
   </div>
+  <div id="sheet-review-inline"></div>
+</div>
 
   <div id="sheet-ocr-status" class="status">Belum ada gambar.</div>
 
