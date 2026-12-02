@@ -1,4 +1,4 @@
-/* Logika penilaian — versi dengan fuzzy matching */
+/* Logika penilaian — v2 dengan fuzzy matching */
 
 const Grading = (() => {
 
