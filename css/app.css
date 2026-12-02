@@ -210,3 +210,42 @@ h4 { font-size: .9rem; color: #475569; margin: 12px 0 6px; }
 
 /* review-row: sesuaikan untuk label dengan confidence */
 .review-row { flex-wrap: wrap; }
+
+/* ===== Conf indicator ===== */
+.review-row.conf-high { border-left: 3px solid #16a34a; padding-left: 6px; }
+.review-row.conf-mid  { border-left: 3px solid #d97706; padding-left: 6px; }
+.review-row.conf-low  { border-left: 3px solid #dc2626; padding-left: 6px; }
+.review-row.ambiguous { background: #fef2f2; }
+
+.conf-pct {
+  font-size: .68rem; color: #64748b; background: #f1f5f9;
+  padding: 1px 5px; border-radius: 4px; margin-left: auto;
+  white-space: nowrap;
+}
+
+.cb-lbl {
+  font-weight: 400 !important; font-size: .85rem;
+  display: inline-flex; align-items: center; gap: 3px; cursor: pointer;
+}
+
+.tag { display: inline-block; font-size: .75rem; padding: 2px 6px; border-radius: 4px; margin: 0 2px; }
+.tag-high { background: #dcfce7; color: #166534; }
+.tag-mid  { background: #fef3c7; color: #92400e; }
+.tag-low  { background: #fee2e2; color: #991b1b; }
+
+.review-row { flex-wrap: wrap; }
+
+/* Side-by-side image + form */
+.side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 12px 0;
+}
+@media (max-width: 900px) { .side-by-side { grid-template-columns: 1fr; } }
+.side-by-side .image-panel {
+  position: sticky; top: 60px;
+  max-height: 80vh; overflow: auto;
+  background: #f8fafc; border-radius: 8px; padding: 8px;
+}
+.side-by-side .image-panel img { width: 100%; border-radius: 6px; }
