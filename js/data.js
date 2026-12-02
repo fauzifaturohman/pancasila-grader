@@ -42,7 +42,6 @@ const ANSWER_KEY = {
 
 /* ====== LAYOUT LEMBAR JAWABAN (mm) — A4 210×297 ====== */
 const Layout = (() => {
-  // Marker 8mm di 4 pojok, 15mm dari tepi (aman dari margin printer)
   const markers = [
     { id: 'TL', x: 15,  y: 15  },
     { id: 'TR', x: 195, y: 15  },
@@ -50,46 +49,14 @@ const Layout = (() => {
     { id: 'BL', x: 15,  y: 282 }
   ];
   const markerSize = 8;
-  const bubbleDiameter = 5;    // bubble seragam 5mm
+  const bubbleDiameter = 5;
 
-  /* ===== Section I: Q1–20, 2 kolom ===== */
-  const s1 = {
-    headerY: 63,
-    startY: 71,
-    rowH: 6,
-    left:  { numX: 22,  bubbles: [33,  44,  55,  66]  }, // Q1–10
-    right: { numX: 110, bubbles: [121, 132, 143, 154] }  // Q11–20
-  };
+  // Penyesuaian jarak vertikal (Y) agar rapi
+  const s1 = { headerY: 65, startY: 72, rowH: 6, left: { numX: 22, bubbles: [33, 44, 55, 66] }, right: { numX: 110, bubbles: [121, 132, 143, 154] } };
+  const s2 = { headerY: 138, startY: 145, rowH: 7, numX: 22, bubbles: [45, 75, 105, 135] };
+  const s3 = { headerY: 186, startY: 193, rowH: 7, numX: 22, bubbles: [40, 56, 72, 88, 104, 120, 136] };
+  const s4 = { headerY: 234, startY: 241, rowH: 9, numX: 22, lineStart: 32, lineEnd: 188 };
 
-  /* ===== Section II: Q21–25, 4 checkbox ===== */
-  const s2 = {
-    headerY: 133,
-    startY: 141,
-    rowH: 7,
-    numX: 22,
-    bubbles: [45, 75, 105, 135]
-  };
-
-  /* ===== Section III: Q26–30, 7 pilihan A–G ===== */
-  const s3 = {
-    headerY: 176,
-    startY: 184,
-    rowH: 7,
-    numX: 22,
-    bubbles: [40, 56, 72, 88, 104, 120, 136]
-  };
-
-  /* ===== Section IV: Q31–35, garis isian ===== */
-  const s4 = {
-    headerY: 218,
-    startY: 230,
-    rowH: 9,
-    numX: 22,
-    lineStart: 32,
-    lineEnd: 188
-  };
-
-  /* ===== Bangun map `bubbles` & `questions` ===== */
   const bubbles = {};
   const questions = {};
 
@@ -99,9 +66,7 @@ const Layout = (() => {
     const row = i % 10;
     const y = s1.startY + row * s1.rowH;
     const col = isLeft ? s1.left : s1.right;
-    const bs = ['A','B','C','D'].map((opt, j) => ({
-      q, option: opt, x: col.bubbles[j], y
-    }));
+    const bs = ['A','B','C','D'].map((opt, j) => ({ q, option: opt, x: col.bubbles[j], y }));
     bubbles[`q${q}`] = bs;
     questions[q] = { numX: col.numX, y, type: 'mc', bubbles: bs };
   }
@@ -109,9 +74,7 @@ const Layout = (() => {
   for (let i = 0; i < 5; i++) {
     const q = 21 + i;
     const y = s2.startY + i * s2.rowH;
-    const bs = [1,2,3,4].map((num, j) => ({
-      q, option: num, x: s2.bubbles[j], y
-    }));
+    const bs = [1,2,3,4].map((num, j) => ({ q, option: num, x: s2.bubbles[j], y }));
     bubbles[`q${q}`] = bs;
     questions[q] = { numX: s2.numX, y, type: 'mcc', bubbles: bs };
   }
@@ -119,9 +82,7 @@ const Layout = (() => {
   for (let i = 0; i < 5; i++) {
     const q = 26 + i;
     const y = s3.startY + i * s3.rowH;
-    const bs = 'ABCDEFG'.split('').map((opt, j) => ({
-      q, option: opt, x: s3.bubbles[j], y
-    }));
+    const bs = 'ABCDEFG'.split('').map((opt, j) => ({ q, option: opt, x: s3.bubbles[j], y }));
     bubbles[`q${q}`] = bs;
     questions[q] = { numX: s3.numX, y, type: 'match', bubbles: bs };
   }
@@ -129,12 +90,8 @@ const Layout = (() => {
   for (let i = 0; i < 5; i++) {
     const q = 31 + i;
     const y = s4.startY + i * s4.rowH;
-    questions[q] = {
-      numX: s4.numX, y, type: 'short',
-      lineStart: s4.lineStart, lineEnd: s4.lineEnd
-    };
+    questions[q] = { numX: s4.numX, y, type: 'short', lineStart: s4.lineStart, lineEnd: s4.lineEnd };
   }
 
-  return { markers, markerSize, bubbleDiameter, bubbles, questions,
-           sections: { s1, s2, s3, s4 } };
+  return { markers, markerSize, bubbleDiameter, bubbles, questions, sections: { s1, s2, s3, s4 } };
 })();
