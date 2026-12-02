@@ -1,11 +1,9 @@
-/* Kunci jawaban & layout OMR — koordinat dalam milimeter (mm) pada kertas A4 210×297 */
+/* Kunci jawaban & layout — versi dengan varian jawaban fuzzy */
 
 const ANSWER_KEY = {
   mc: {
-    1:'B', 2:'C', 3:'C', 4:'C', 5:'B',
-    6:'A', 7:'B', 8:'C', 9:'C', 10:'B',
-    11:'B', 12:'C', 13:'A', 14:'B', 15:'B',
-    16:'C', 17:'B', 18:'D', 19:'B', 20:'C'
+    1:'B', 2:'C', 3:'C', 4:'C', 5:'B', 6:'A', 7:'B', 8:'C', 9:'C', 10:'B',
+    11:'B', 12:'C', 13:'A', 14:'B', 15:'B', 16:'C', 17:'B', 18:'D', 19:'B', 20:'C'
   },
   mcComplex: {
     21:[1,3,4], 22:[1,3], 23:[1,2,4], 24:[1,3], 25:[1,2,4]
@@ -14,11 +12,29 @@ const ANSWER_KEY = {
     26:'C', 27:'E', 28:'A', 29:'F', 30:'B'
   },
   shortAnswer: {
-    31: ['monodualis', 'makhluk monodualis', 'mahluk monodualis'],
-    32: ['agama', 'norma agama'],
-    33: ['subak', 'sistem subak'],
-    34: ['rumah gadang', 'gadang'],
-    35: ['bhinneka tunggal ika', 'bhineka tunggal ika']
+    31: [
+      'monodualis', 'makhluk monodualis', 'mahluk monodualis',
+      'makhluk individu dan sosial', 'mahluk individu dan sosial',
+      'individu dan sosial', 'makhluk individu sosial'
+    ],
+    32: [
+      'agama', 'norma agama', 'norma keagamaan', 'agama islam',
+      'agama kristen', 'agama hindu', 'agama buddha', 'agama katolik',
+      'agama khonghucu'
+    ],
+    33: [
+      'subak', 'sistem subak', 'irigasi subak', 'sistem irigasi subak',
+      'pengairan subak', 'sistem pengairan subak'
+    ],
+    34: [
+      'rumah gadang', 'gadang', 'rumah godang', 'godang',
+      'rumah adat gadang', 'rumah adat minangkabau', 'rumah minangkabau'
+    ],
+    35: [
+      'bhinneka tunggal ika', 'bhineka tunggal ika', 'bhinneka tunggalika',
+      'bineta tunggal ika', 'binneka tunggal ika', 'bhineka tunggalika',
+      'bhinneka tunggal ika', 'bhineka-tunggal-ika', 'bhinneka-tunggal-ika'
+    ]
   },
   points: { mc: 2, mcComplex: 4, matching: 3, shortAnswer: 5 },
   maxScore: 100
