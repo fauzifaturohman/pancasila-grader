@@ -144,7 +144,7 @@ h4 { font-size: .9rem; color: #475569; margin: 12px 0 6px; }
 /* ===== HEADER ===== */
 .sheet-header {
   position: absolute;
-  top: 22mm;
+  top: 20mm;
   left: 15mm;
   right: 15mm;
   text-align: center;
@@ -174,17 +174,16 @@ h4 { font-size: .9rem; color: #475569; margin: 12px 0 6px; }
 /* ===== IDENTITAS SISWA ===== */
 .sheet-info {
   position: absolute;
-  top: 45mm;
+  top: 40mm;
   left: 20mm;
   right: 20mm;
   font-size: 9.5pt;
 }
 .sheet-info .info-row {
-  position: relative;
   display: flex;
-  align-items: baseline;
-  height: 4mm;
-  margin-bottom: 0.5mm;
+  align-items: flex-end; /* Membuat teks sejajar dengan garis putus-putus */
+  height: 5mm;
+  margin-bottom: 1mm;
 }
 .sheet-info .info-label {
   font-weight: 600;
@@ -197,7 +196,21 @@ h4 { font-size: .9rem; color: #475569; margin: 12px 0 6px; }
 .sheet-info .info-line {
   flex: 1;
   border-bottom: 0.3mm dashed #555;
-  height: 3mm;
+  height: 4mm;
+}
+
+/* ===== FOOTER ===== */
+.sheet-footer {
+  position: absolute;
+  bottom: 15mm;
+  left: 20mm;
+  right: 20mm;
+  display: flex;
+  justify-content: space-between;
+  font-size: 7pt;
+  color: #555;
+  padding-top: 2mm;
+  border-top: 0.2mm solid #999;
 }
 
 /* ===== SECTION HEADER ===== */
