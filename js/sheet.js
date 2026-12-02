@@ -1,131 +1,190 @@
-/* Generator lembar jawaban (HTML + preview) */
+/* Generator lembar jawaban ASAS — Layout A4 rapi */
 
 const Sheet = (() => {
 
+  /* ============================================
+     RENDER LEMBAR KE KONTAINER
+     ============================================ */
   function render(container) {
     const L = Layout;
+    const S = L.sections;
     let html = '<div class="answer-sheet" id="answer-sheet">';
 
-    // Markers
+    /* ---------- 4 MARKER ---------- */
     L.markers.forEach(m => {
       const s = L.markerSize;
-      html += `<div class="marker" style="left:${m.x}mm;top:${m.y}mm;width:${s}mm;height:${s}mm;"></div>`;
+      html += `<div class="marker"
+        style="left:${m.x - s/2}mm;top:${m.y - s/2}mm;width:${s}mm;height:${s}mm;"></div>`;
     });
 
-    // Title
-    html += `<div class="sheet-title">LEMBAR JAWABAN ASAS</div>`;
-    html += `<div class="sheet-subtitle">Pendidikan Pancasila · Kelas VII SMP/MTs</div>`;
+    /* ---------- HEADER ---------- */
+    html += `
+      <div class="sheet-header">
+        <div class="sheet-title">LEMBAR JAWABAN</div>
+        <div class="sheet-subtitle">
+          ASESMEN SUMATIF AKHIR SEMESTER · PENDIDIKAN PANCASILA · KELAS VII
+        </div>
+        <div class="sheet-school">
+          Sekolah Rakyat Terintegrasi 39 Garut · Kementerian Sosial RI
+        </div>
+      </div>`;
 
-    // Student info
-    html += `<div class="sheet-info">
-      Nama : ______________________________<br>
-      Kelas : ____________ &nbsp; No. Absen : ____________<br>
-      Tanggal : ____________________
-    </div>`;
+    /* ---------- IDENTITAS SISWA ---------- */
+    html += `
+      <div class="sheet-info">
+        ${infoRow('Nama Lengkap', 45)}
+        ${infoRow('Kelas', 49, 60)}
+        ${infoRow('No. Absen', 53, 60)}
+        ${infoRow('Hari / Tanggal', 57)}
+      </div>`;
 
-    // Section 1
-    html += sectionHeader('I. PILIHAN GANDA (1–20)', 18, L.sections.s1.headerY);
-    Object.entries(L.bubbles).forEach(([key, bubbles]) => {
-      const q = bubbles[0].q;
-      if (q > 20) return;
-      const qNumX = bubbles[0].x - 12;
-      const y = bubbles[0].y;
-      html += `<div class="qnum" style="left:${qNumX}mm;top:${y}mm;">${q}.</div>`;
-      bubbles.forEach(b => {
+    /* ---------- SECTION I ---------- */
+    html += sectionHeader(
+      'BAGIAN I · PILIHAN GANDA (1–20)',
+      S.s1.headerY,
+      '20 soal · 2 poin/soal · silang (X) satu jawaban'
+    );
+    for (let q = 1; q <= 20; q++) {
+      const qd = L.questions[q];
+      html += `<div class="qnum" style="left:${qd.numX}mm;top:${qd.y}mm;">${q}.</div>`;
+      qd.bubbles.forEach(b => {
         html += `<div class="bubble" style="left:${b.x}mm;top:${b.y}mm;">${b.option}</div>`;
       });
-    });
+    }
 
-    // Section 2
-    html += sectionHeader('II. PG KOMPLEKS (21–25) — pilih lebih dari satu', 18, L.sections.s2.headerY);
+    /* ---------- SECTION II ---------- */
+    html += sectionHeader(
+      'BAGIAN II · PG KOMPLEKS (21–25)',
+      S.s2.headerY,
+      '5 soal · 4 poin/soal · centang (✓) lebih dari satu'
+    );
     for (let q = 21; q <= 25; q++) {
-      const bubbles = L.bubbles[`q${q}`];
-      const y = bubbles[0].y;
-      html += `<div class="qnum" style="left:18mm;top:${y}mm;">${q}.</div>`;
-      bubbles.forEach(b => {
-        html += `<div class="bubble" style="left:${b.x}mm;top:${b.y}mm;">${b.option}</div>`;
+      const qd = L.questions[q];
+      html += `<div class="qnum" style="left:${qd.numX}mm;top:${qd.y}mm;">${q}.</div>`;
+      qd.bubbles.forEach(b => {
+        html += `<div class="bubble square" style="left:${b.x}mm;top:${b.y}mm;">${b.option}</div>`;
       });
     }
 
-    // Section 3
-    html += sectionHeader('III. MENJODOHKAN (26–30) — tulis huruf A–G', 18, L.sections.s3.headerY);
+    /* ---------- SECTION III ---------- */
+    html += sectionHeader(
+      'BAGIAN III · MENJODOHKAN (26–30)',
+      S.s3.headerY,
+      '5 soal · 3 poin/soal · pilih A–G'
+    );
     for (let q = 26; q <= 30; q++) {
-      const bubbles = L.bubbles[`q${q}`];
-      const y = bubbles[0].y;
-      html += `<div class="qnum" style="left:18mm;top:${y}mm;">${q}.</div>`;
-      bubbles.forEach(b => {
+      const qd = L.questions[q];
+      html += `<div class="qnum" style="left:${qd.numX}mm;top:${qd.y}mm;">${q}.</div>`;
+      qd.bubbles.forEach(b => {
         html += `<div class="bubble" style="left:${b.x}mm;top:${b.y}mm;">${b.option}</div>`;
       });
     }
 
-    // Section 4
-    const s4 = L.sections.s4;
-    html += sectionHeader('IV. ISIAN SINGKAT (31–35)', 18, s4.headerY);
-    for (let i = 0; i < 5; i++) {
-      const q = 31 + i;
-      const y = s4.startY + i * s4.rowH;
-      html += `<div class="shortlabel" style="left:18mm;top:${y}mm;">${q}.</div>`;
-      html += `<div class="shortline" style="left:26mm;top:${y + 1}mm;width:160mm;"></div>`;
+    /* ---------- SECTION IV ---------- */
+    html += sectionHeader(
+      'BAGIAN IV · ISIAN SINGKAT (31–35)',
+      S.s4.headerY,
+      '5 soal · 5 poin/soal · tulis jawaban singkat'
+    );
+    for (let q = 31; q <= 35; q++) {
+      const qd = L.questions[q];
+      html += `<div class="qnum" style="left:${qd.numX}mm;top:${qd.y}mm;">${q}.</div>`;
+      html += `<div class="shortline"
+        style="left:${qd.lineStart}mm;top:${qd.y + 2}mm;width:${qd.lineEnd - qd.lineStart}mm;"></div>`;
     }
+
+    /* ---------- FOOTER ---------- */
+    html += `
+      <div class="sheet-footer">
+        <span>ASAS Pancasila · Kelas VII SMP/MTs</span>
+        <span>Halaman 1 / 1</span>
+      </div>`;
 
     html += '</div>';
     container.innerHTML = html;
   }
 
-  function sectionHeader(text, x, y) {
-    return `<div class="section-title" style="left:${x}mm;top:${y}mm;transform:translateY(-50%);">${text}</div>`;
+  /* ============================================
+     HELPERS
+     ============================================ */
+  function infoRow(label, y, labelWidth) {
+    const lw = labelWidth || 30;
+    return `<div class="info-row" style="top:${y - 45}mm;">
+      <span class="info-label" style="width:${lw}mm;">${label}</span>
+      <span class="info-colon">:</span>
+      <span class="info-line"></span>
+    </div>`;
   }
 
-  /* ===== Generate filled sample (untuk mode demo & uji OMR) ===== */
+  function sectionHeader(text, y, subtitle) {
+    return `<div class="section-header" style="top:${y}mm;">
+      <span class="section-title">${text}</span>
+      ${subtitle ? `<span class="section-meta">${subtitle}</span>` : ''}
+    </div>`;
+  }
+
+  /* ============================================
+     DEMO CANVAS — untuk uji OMR
+     ============================================ */
   function generateSampleCanvas(key = ANSWER_KEY) {
-    const scale = 6; // px/mm
+    const scale = 6; // px per mm
     const canvas = document.createElement('canvas');
-    canvas.width = 210 * scale;
+    canvas.width  = 210 * scale;
     canvas.height = 297 * scale;
     const ctx = canvas.getContext('2d');
 
-    // Background
+    // background putih
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Markers
+    // gambar marker
     ctx.fillStyle = '#000';
     Layout.markers.forEach(m => {
       const s = Layout.markerSize * scale;
       ctx.fillRect(m.x * scale - s / 2, m.y * scale - s / 2, s, s);
     });
 
-    // Fill bubbles
-    const br = (Layout.bubbleDiameter * scale) / 2 * 0.75;
+    // radius outline & fill
+    const R = (Layout.bubbleDiameter * scale) / 2;
+    const fillR = R * 0.7;
 
-    // Section 1
+    // 1) gambar OUTLINE semua bubble (simulasi cetak nyata)
+    Object.values(Layout.bubbles).forEach(arr => {
+      arr.forEach(b => {
+        ctx.strokeStyle = '#444';
+        ctx.lineWidth = Math.max(1, 0.35 * scale);
+        ctx.beginPath();
+        ctx.arc(b.x * scale, b.y * scale, R, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    });
+
+    // 2) isi bubble yang benar
+    const fill = (bubble) => {
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(bubble.x * scale, bubble.y * scale, fillR, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
     for (let q = 1; q <= 20; q++) {
       const ans = key.mc[q];
-      const bubble = Layout.bubbles[`q${q}`].find(b => b.option === ans);
-      if (bubble) fillBubble(ctx, bubble.x * scale, bubble.y * scale, br);
+      const b = Layout.bubbles[`q${q}`].find(x => x.option === ans);
+      if (b) fill(b);
     }
-    // Section 2
     for (let q = 21; q <= 25; q++) {
       key.mcComplex[q].forEach(num => {
-        const bubble = Layout.bubbles[`q${q}`].find(b => b.option === num);
-        if (bubble) fillBubble(ctx, bubble.x * scale, bubble.y * scale, br);
+        const b = Layout.bubbles[`q${q}`].find(x => x.option === num);
+        if (b) fill(b);
       });
     }
-    // Section 3
     for (let q = 26; q <= 30; q++) {
       const ans = key.matching[q];
-      const bubble = Layout.bubbles[`q${q}`].find(b => b.option === ans);
-      if (bubble) fillBubble(ctx, bubble.x * scale, bubble.y * scale, br);
+      const b = Layout.bubbles[`q${q}`].find(x => x.option === ans);
+      if (b) fill(b);
     }
 
     return canvas;
-  }
-
-  function fillBubble(ctx, x, y, r) {
-    ctx.fillStyle = '#000';
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   return { render, generateSampleCanvas };
