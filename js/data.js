@@ -1,4 +1,4 @@
-/* Kunci jawaban & layout — versi dengan varian jawaban fuzzy */
+/* Kunci jawaban & layout — versi 2 dengan varian jawaban fuzzy */
 
 const ANSWER_KEY = {
   mc: {
@@ -40,55 +40,46 @@ const ANSWER_KEY = {
   maxScore: 100
 };
 
-/* ====== LAYOUT LEMBAR JAWABAN (mm) ====== */
+/* ==========================================================
+   Layout OMR (tidak berubah dari versi sebelumnya)
+   ========================================================== */
 const Layout = (() => {
   const markers = [
-    { id:'TL', x:18, y:18 },
-    { id:'TR', x:192, y:18 },
-    { id:'BR', x:192, y:279 },
-    { id:'BL', x:18, y:279 }
+    { id:'TL', x:18, y:18 }, { id:'TR', x:192, y:18 },
+    { id:'BR', x:192, y:279 }, { id:'BL', x:18, y:279 }
   ];
   const markerSize = 8;
   const bubbleDiameter = 5.5;
-
   const bubbles = {};
 
-  // --- Section 1: Q1–20, 2 kolom ---
   const s1 = { headerY: 48, startY: 56, rowH: 7.5 };
-  const s1Cols = [22, 112]; // x posisi nomor soal
+  const s1Cols = [22, 112];
   for (let i = 0; i < 20; i++) {
     const col = i < 10 ? 0 : 1;
     const row = i % 10;
     const qNumX = s1Cols[col];
     const y = s1.startY + row * s1.rowH;
     bubbles[`q${i+1}`] = ['A','B','C','D'].map((opt, j) => ({
-      q: i+1, option: opt,
-      x: qNumX + 12 + j * 9.5, y
+      q: i+1, option: opt, x: qNumX + 12 + j * 9.5, y
     }));
   }
 
-  // --- Section 2: Q21–25, 4 checkbox per soal ---
   const s2 = { headerY: 138, startY: 146, rowH: 7 };
   for (let i = 0; i < 5; i++) {
     const y = s2.startY + i * s2.rowH;
     bubbles[`q${21+i}`] = [1,2,3,4].map((num, j) => ({
-      q: 21+i, option: num,
-      x: 35 + j * 11, y
+      q: 21+i, option: num, x: 35 + j * 11, y
     }));
   }
 
-  // --- Section 3: Q26–30, 7 pilihan A–G ---
   const s3 = { headerY: 184, startY: 192, rowH: 6.5 };
   for (let i = 0; i < 5; i++) {
     const y = s3.startY + i * s3.rowH;
     bubbles[`q${26+i}`] = 'ABCDEFG'.split('').map((opt, j) => ({
-      q: 26+i, option: opt,
-      x: 35 + j * 10.5, y
+      q: 26+i, option: opt, x: 35 + j * 10.5, y
     }));
   }
 
-  // --- Section 4: Q31–35, garis isian ---
   const s4 = { headerY: 228, startY: 238, rowH: 8.5 };
-
   return { markers, markerSize, bubbleDiameter, bubbles, sections: { s1, s2, s3, s4 } };
 })();
