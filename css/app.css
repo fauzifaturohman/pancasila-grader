@@ -119,59 +119,184 @@ h4 { font-size: .9rem; color: #475569; margin: 12px 0 6px; }
 
 .footer { text-align: center; padding: 24px; color: #94a3b8; font-size: .8rem; }
 
-/* ===== ANSWER SHEET (printed) ===== */
+/* =====================================================
+   ANSWER SHEET — A4 rapi (210 × 297 mm)
+   ===================================================== */
 .answer-sheet {
   width: 210mm;
   height: 297mm;
   background: #fff;
   position: relative;
-  font-family: Arial, sans-serif;
+  font-family: 'Arial', 'Helvetica', sans-serif;
   color: #000;
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,.15);
 }
+
+/* Marker 4 pojok */
 .answer-sheet .marker {
   position: absolute;
   background: #000;
-  transform: translate(-50%, -50%);
-}
-.answer-sheet .sheet-title {
-  position: absolute; left: 0; right: 0; top: 28mm; text-align: center;
-  font-size: 14pt; font-weight: bold;
-}
-.answer-sheet .sheet-subtitle {
-  position: absolute; left: 0; right: 0; top: 35mm; text-align: center; font-size: 10pt;
-}
-.answer-sheet .sheet-info {
-  position: absolute; left: 22mm; top: 42mm; font-size: 9pt; line-height: 7mm;
-}
-.answer-sheet .section-title {
-  position: absolute; font-size: 10pt; font-weight: bold;
-  background: #e2e8f0; padding: 1mm 3mm; border-left: 3px solid #000;
-}
-.answer-sheet .qnum {
-  position: absolute; font-size: 9pt; font-weight: bold;
-  transform: translateY(-50%);
-}
-.answer-sheet .bubble {
-  position: absolute; width: 5.5mm; height: 5.5mm;
-  border: 0.5mm solid #333; border-radius: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 7pt; text-align: center; line-height: 5.5mm;
-  color: #555;
-}
-.answer-sheet .shortline {
-  position: absolute; height: 0.3mm; background: #333;
-}
-.answer-sheet .shortlabel {
-  position: absolute; font-size: 9pt; font-weight: bold;
-  transform: translateY(-50%);
+  border-radius: 1px;
 }
 
-/* Print */
+/* ===== HEADER ===== */
+.sheet-header {
+  position: absolute;
+  top: 22mm;
+  left: 15mm;
+  right: 15mm;
+  text-align: center;
+  padding-bottom: 3mm;
+  border-bottom: 0.6mm solid #000;
+}
+.sheet-title {
+  font-size: 16pt;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1.1;
+}
+.sheet-subtitle {
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  margin-top: 1.5mm;
+  color: #222;
+}
+.sheet-school {
+  font-size: 7.5pt;
+  font-style: italic;
+  color: #444;
+  margin-top: 1mm;
+}
+
+/* ===== IDENTITAS SISWA ===== */
+.sheet-info {
+  position: absolute;
+  top: 45mm;
+  left: 20mm;
+  right: 20mm;
+  font-size: 9.5pt;
+}
+.sheet-info .info-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  height: 4mm;
+  margin-bottom: 0.5mm;
+}
+.sheet-info .info-label {
+  font-weight: 600;
+  color: #111;
+}
+.sheet-info .info-colon {
+  margin: 0 2mm;
+  font-weight: 600;
+}
+.sheet-info .info-line {
+  flex: 1;
+  border-bottom: 0.3mm dashed #555;
+  height: 3mm;
+}
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  position: absolute;
+  left: 20mm;
+  right: 20mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 1mm;
+  border-bottom: 0.4mm solid #222;
+}
+.section-title {
+  font-size: 9pt;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+.section-meta {
+  font-size: 7pt;
+  font-style: italic;
+  color: #555;
+}
+
+/* ===== NOMOR SOAL ===== */
+.qnum {
+  position: absolute;
+  font-size: 9pt;
+  font-weight: 700;
+  transform: translateY(-50%);
+  width: 8mm;
+  text-align: right;
+  line-height: 1;
+}
+
+/* ===== BUBBLE ===== */
+.bubble {
+  position: absolute;
+  width: 5mm;
+  height: 5mm;
+  border: 0.3mm solid #333;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 6.5pt;
+  font-weight: 700;
+  text-align: center;
+  line-height: 5mm;
+  color: #333;
+  background: #fff;
+}
+.bubble.square {
+  border-radius: 0.8mm;
+}
+
+/* ===== GARIS ISIAN ===== */
+.shortline {
+  position: absolute;
+  height: 0.35mm;
+  background: #333;
+}
+
+/* ===== FOOTER ===== */
+.sheet-footer {
+  position: absolute;
+  bottom: 20mm;
+  left: 20mm;
+  right: 20mm;
+  display: flex;
+  justify-content: space-between;
+  font-size: 7pt;
+  color: #555;
+  padding-top: 2mm;
+  border-top: 0.2mm solid #999;
+}
+
+/* =====================================================
+   PRINT — presisi A4 tanpa scaling
+   ===================================================== */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
   body * { visibility: hidden; }
   .answer-sheet, .answer-sheet * { visibility: visible; }
-  .answer-sheet { position: absolute; left: 0; top: 0; box-shadow: none; }
-  @page { size: A4 portrait; margin: 0; }
+  .answer-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-shadow: none;
+    page-break-after: avoid;
+    page-break-inside: avoid;
+  }
+  .answer-sheet .marker,
+  .answer-sheet .bubble {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color-adjust: exact;
+  }
 }
 
 /* ===== Confidence indicators (OCR) ===== */
