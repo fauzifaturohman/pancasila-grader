@@ -18,7 +18,7 @@
   <button data-tab="info" class="active">Info</button>
   <button data-tab="sheet">Cetak Lembar</button>
   <button data-tab="scan">Scan OMR</button>
-  <button data-tab="-scan">Periksa Lembar Soal</button>
+  <button data-tab="sheet-scan">Periksa Lembar Soal</button>
   <button data-tab="result">Hasil</button>
 </nav>
 
@@ -74,13 +74,13 @@
     <button id="btn-render-sheet" class="btn-primary">🖨️ Tampilkan & Cetak Lembar</button>
     <button id="btn-demo" class="btn-secondary">🧪 Mode Demo OMR</button>
   </div>
-  <div id="sheet-preview" class="preview-wrap"></div>
   <div class="card" style="background:#eff6ff;border-left:4px solid #2563eb;">
-  <p style="margin:0;font-size:.85rem;">
-    💡 <b>Petunjuk cetak:</b> A4 portrait · skala <b>100%</b> (jangan "Fit to page") ·
-    matikan "header/footer browser" · pastikan 4 kotak hitam di pojok ikut tercetak.
-  </p>
-</div>
+    <p style="margin:0;font-size:.85rem;">
+      💡 <b>Petunjuk cetak:</b> A4 portrait · skala <b>100%</b> (jangan "Fit to page") ·
+      matikan "header/footer browser" · pastikan 4 kotak hitam di pojok ikut tercetak.
+    </p>
+  </div>
+  <div id="sheet-preview" class="preview-wrap"></div>
 </section>
 
 <!-- TAB 3: SCAN OMR -->
@@ -131,7 +131,7 @@
   </div>
 </section>
 
-<!-- TAB 4: SHEET OCR (NEW) -->
+<!-- TAB 4: SHEET OCR -->
 <section id="tab-sheet-scan" class="tab">
   <h2>Periksa Lembar Soal (Jawaban di Lembar Soal)</h2>
   <p class="hint">Untuk siswa yang menulis jawaban langsung di lembar soal. Deteksi OCR bersifat <b>saran</b> — selalu periksa & koreksi manual sebelum menghitung nilai.</p>
@@ -152,12 +152,9 @@
     </div>
   </div>
 
-  <div id="sheet-preview" class="side-by-side hidden">
-  <div class="image-panel">
+  <div id="sheet-preview" class="preview-image hidden">
     <img id="sheet-img" alt="Lembar soal">
   </div>
-  <div id="sheet-review-inline"></div>
-</div>
 
   <div id="sheet-ocr-status" class="status">Belum ada gambar.</div>
 
