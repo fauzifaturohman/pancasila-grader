@@ -32,10 +32,10 @@ const Sheet = (() => {
     /* ---------- IDENTITAS SISWA ---------- */
     html += `
       <div class="sheet-info">
-        ${infoRow('Nama Lengkap', 45)}
-        ${infoRow('Kelas', 49, 60)}
-        ${infoRow('No. Absen', 53, 60)}
-        ${infoRow('Hari / Tanggal', 57)}
+        ${infoRow('Nama Lengkap')}
+        ${infoRow('Kelas', 60)}
+        ${infoRow('No. Absen', 60)}
+        ${infoRow('Hari / Tanggal')}
       </div>`;
 
     /* ---------- SECTION I ---------- */
