@@ -40,46 +40,101 @@ const ANSWER_KEY = {
   maxScore: 100
 };
 
-/* ==========================================================
-   Layout OMR (tidak berubah dari versi sebelumnya)
-   ========================================================== */
+/* ====== LAYOUT LEMBAR JAWABAN (mm) — A4 210×297 ====== */
 const Layout = (() => {
+  // Marker 8mm di 4 pojok, 15mm dari tepi (aman dari margin printer)
   const markers = [
-    { id:'TL', x:18, y:18 }, { id:'TR', x:192, y:18 },
-    { id:'BR', x:192, y:279 }, { id:'BL', x:18, y:279 }
+    { id: 'TL', x: 15,  y: 15  },
+    { id: 'TR', x: 195, y: 15  },
+    { id: 'BR', x: 195, y: 282 },
+    { id: 'BL', x: 15,  y: 282 }
   ];
   const markerSize = 8;
-  const bubbleDiameter = 5.5;
+  const bubbleDiameter = 5;    // bubble seragam 5mm
+
+  /* ===== Section I: Q1–20, 2 kolom ===== */
+  const s1 = {
+    headerY: 63,
+    startY: 71,
+    rowH: 6,
+    left:  { numX: 22,  bubbles: [33,  44,  55,  66]  }, // Q1–10
+    right: { numX: 110, bubbles: [121, 132, 143, 154] }  // Q11–20
+  };
+
+  /* ===== Section II: Q21–25, 4 checkbox ===== */
+  const s2 = {
+    headerY: 133,
+    startY: 141,
+    rowH: 7,
+    numX: 22,
+    bubbles: [45, 75, 105, 135]
+  };
+
+  /* ===== Section III: Q26–30, 7 pilihan A–G ===== */
+  const s3 = {
+    headerY: 176,
+    startY: 184,
+    rowH: 7,
+    numX: 22,
+    bubbles: [40, 56, 72, 88, 104, 120, 136]
+  };
+
+  /* ===== Section IV: Q31–35, garis isian ===== */
+  const s4 = {
+    headerY: 218,
+    startY: 230,
+    rowH: 9,
+    numX: 22,
+    lineStart: 32,
+    lineEnd: 188
+  };
+
+  /* ===== Bangun map `bubbles` & `questions` ===== */
   const bubbles = {};
+  const questions = {};
 
-  const s1 = { headerY: 48, startY: 56, rowH: 7.5 };
-  const s1Cols = [22, 112];
   for (let i = 0; i < 20; i++) {
-    const col = i < 10 ? 0 : 1;
+    const q = i + 1;
+    const isLeft = i < 10;
     const row = i % 10;
-    const qNumX = s1Cols[col];
     const y = s1.startY + row * s1.rowH;
-    bubbles[`q${i+1}`] = ['A','B','C','D'].map((opt, j) => ({
-      q: i+1, option: opt, x: qNumX + 12 + j * 9.5, y
+    const col = isLeft ? s1.left : s1.right;
+    const bs = ['A','B','C','D'].map((opt, j) => ({
+      q, option: opt, x: col.bubbles[j], y
     }));
+    bubbles[`q${q}`] = bs;
+    questions[q] = { numX: col.numX, y, type: 'mc', bubbles: bs };
   }
 
-  const s2 = { headerY: 138, startY: 146, rowH: 7 };
   for (let i = 0; i < 5; i++) {
+    const q = 21 + i;
     const y = s2.startY + i * s2.rowH;
-    bubbles[`q${21+i}`] = [1,2,3,4].map((num, j) => ({
-      q: 21+i, option: num, x: 35 + j * 11, y
+    const bs = [1,2,3,4].map((num, j) => ({
+      q, option: num, x: s2.bubbles[j], y
     }));
+    bubbles[`q${q}`] = bs;
+    questions[q] = { numX: s2.numX, y, type: 'mcc', bubbles: bs };
   }
 
-  const s3 = { headerY: 184, startY: 192, rowH: 6.5 };
   for (let i = 0; i < 5; i++) {
+    const q = 26 + i;
     const y = s3.startY + i * s3.rowH;
-    bubbles[`q${26+i}`] = 'ABCDEFG'.split('').map((opt, j) => ({
-      q: 26+i, option: opt, x: 35 + j * 10.5, y
+    const bs = 'ABCDEFG'.split('').map((opt, j) => ({
+      q, option: opt, x: s3.bubbles[j], y
     }));
+    bubbles[`q${q}`] = bs;
+    questions[q] = { numX: s3.numX, y, type: 'match', bubbles: bs };
   }
 
-  const s4 = { headerY: 228, startY: 238, rowH: 8.5 };
-  return { markers, markerSize, bubbleDiameter, bubbles, sections: { s1, s2, s3, s4 } };
+  for (let i = 0; i < 5; i++) {
+    const q = 31 + i;
+    const y = s4.startY + i * s4.rowH;
+    questions[q] = {
+      numX: s4.numX, y, type: 'short',
+      lineStart: s4.lineStart, lineEnd: s4.lineEnd
+    };
+  }
+
+  return { markers, markerSize, bubbleDiameter, bubbles, questions,
+           sections: { s1, s2, s3, s4 } };
 })();
